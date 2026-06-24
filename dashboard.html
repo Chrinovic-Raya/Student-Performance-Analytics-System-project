@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Student Performance Analytics</title>
+
+    <!-- Google Fonts -->
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+    <!-- Your stylesheet -->
+    <link rel="stylesheet" href="style.css" />
+  </head>
+  <body>
+    <!-- ── TOP NAV ── -->
+    <nav>
+      <div class="nav-brand">
+        <div class="dot"></div>
+        Student Performance Analytics
+      </div>
+      <span class="nav-tag">v1.0 · prototype</span>
+    </nav>
+
+    <div class="layout">
+      <!-- ── SIDEBAR ── -->
+      <aside>
+        <div class="sidebar-label">Workspace</div>
+        <a class="sidebar-item active" href="#">
+          <span class="icon">📊</span> Dashboard
+        </a>
+        <a class="sidebar-item" href="#">
+          <span class="icon">📁</span> Upload Data
+        </a>
+        <a class="sidebar-item" href="#">
+          <span class="icon">👥</span> Students
+        </a>
+
+        <div class="sidebar-label">Reports</div>
+        <a class="sidebar-item" href="#">
+          <span class="icon">📈</span> Subject Averages
+        </a>
+        <a class="sidebar-item" href="#">
+          <span class="icon">🎯</span> Pass / Fail
+        </a>
+
+        <div class="sidebar-label">Project</div>
+        <a class="sidebar-item" href="#">
+          <span class="icon">🔧</span> Settings
+        </a>
+        <a
+          class="sidebar-item"
+          href="https://github.com/2Kronos/Data-Analysis-with-Python-and-Pandas"
+          target="_blank"
+        >
+          <span class="icon">🐙</span> GitHub
+        </a>
+      </aside>
+
+      <!-- ── MAIN CONTENT ── -->
+      <main>
+        <!-- Page header -->
+        <div class="page-header">
+          <h1>Dashboard</h1>
+          <p>
+            Upload a student CSV to analyse class performance, subject averages,
+            and pass rates.
+          </p>
+        </div>
+
+        <!-- Upload card -->
+        <div class="upload-card">
+          <h2>Upload Student Data</h2>
+
+          <div class="drop-zone" id="dropZone">
+            <input type="file" id="fileInput" accept=".csv" />
+            <div class="drop-icon">📂</div>
+            <p>
+              <strong>Click to choose a CSV file</strong> or drag and drop it
+              here
+            </p>
+            <p style="margin-top: 6px; font-size: 12px">
+              Expected columns: StudentID, Name, Maths, Science, English,
+              History
+            </p>
+          </div>
+
+          <div class="file-selected" id="fileSelected">
+            <span>✅</span>
+            <span id="fileName"></span>
+          </div>
+
+          <div class="error-msg" id="errorMsg">
+            <span>⚠️</span>
+            <span id="errorText"></span>
+          </div>
+
+          <div class="loading-bar" id="loadingBar">
+            <div class="spinner"></div>
+            <span>Analysing data...</span>
+          </div>
+
+          <div class="btn-row">
+            <button
+              class="btn btn-primary"
+              id="analyseBtn"
+              disabled
+              onclick="runAnalysis()"
+            >
+              Analyse
+            </button>
+            <button class="btn btn-ghost" onclick="resetAll()">Clear</button>
+          </div>
+        </div>
+
+        <!-- Stat cards -->
+        <div class="stats-grid">
+          <div class="stat-card" id="card-total">
+            <div class="stat-label">Total Students</div>
+            <div class="stat-value" id="val-total">
+              <span class="stat-placeholder">—</span>
+            </div>
+            <div class="stat-sub" id="sub-total">Upload a CSV to begin</div>
+          </div>
+          <div class="stat-card" id="card-avg">
+            <div class="stat-label">Class Average</div>
+            <div class="stat-value yellow" id="val-avg">
+              <span class="stat-placeholder">—</span>
+            </div>
+            <div class="stat-sub" id="sub-avg">
+              Overall mark across all subjects
+            </div>
+          </div>
+          <div class="stat-card" id="card-pass">
+            <div class="stat-label">Pass Rate</div>
+            <div class="stat-value green" id="val-pass">
+              <span class="stat-placeholder">—</span>
+            </div>
+            <div class="stat-sub" id="sub-pass">
+              Students scoring ≥ 50 average
+            </div>
+          </div>
+          <div class="stat-card" id="card-top">
+            <div class="stat-label">Top Subject</div>
+            <div class="stat-value purple" id="val-top">
+              <span class="stat-placeholder">—</span>
+            </div>
+            <div class="stat-sub" id="sub-top">
+              Highest average across class
+            </div>
+          </div>
+        </div>
+
+        <!-- Charts -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <h3>Average Mark by Subject</h3>
+            <p>Class average per subject — blue = pass, red = fail</p>
+            <div class="chart-placeholder" id="barPlaceholder">
+              <div class="ph-icon">📊</div>
+              <span>Waiting for data</span>
+            </div>
+            <div class="chart-wrap" id="barWrap">
+              <canvas id="barChart"></canvas>
+            </div>
+          </div>
+          <div class="chart-card">
+            <h3>Pass vs Fail Distribution</h3>
+            <p>Proportion of students meeting the pass threshold</p>
+            <div class="chart-placeholder" id="piePlaceholder">
+              <div class="ph-icon">🥧</div>
+              <span>Waiting for data</span>
+            </div>
+            <div class="chart-wrap" id="pieWrap">
+              <canvas id="pieChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student results table -->
+        <div class="table-card">
+          <div class="table-header">
+            <h3>Student Results</h3>
+            <span class="badge" id="tableCount">0 students</span>
+          </div>
+          <div id="tableArea">
+            <div class="table-empty">
+              <div class="te-icon">📋</div>
+              <p>No data yet — upload a CSV and click Analyse.</p>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+
+    <!-- Your JavaScript — always load AFTER the HTML content above -->
+    <script src="main.js"></script>
+  </body>
+</html>
