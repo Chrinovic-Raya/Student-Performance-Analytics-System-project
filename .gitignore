@@ -1,2 +1,4 @@
-*.txt
-*.bat
+.venv/
+__pycache__/
+*.db
+.env
